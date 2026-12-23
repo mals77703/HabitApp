@@ -1,0 +1,11 @@
+replicaCount: 2
+image:
+  repository: mals77703/habit-tracker
+  tag: "ce9540f"
+config:
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
+  SERVER_SHUTDOWN: "graceful"
+existingSecret: habit-tracker-secret
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {cpu: 500m, memory: 384Mi}
