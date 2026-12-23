@@ -45,5 +45,28 @@ pipeline {
                 }
             }
         }
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t your-dockerhub-username/habit-tracker:latest .'
+            }
+        }
+        stage('Image Versioning') {
+            steps {
+                sh 'docker tag your-dockerhub-username/habit-tracker:latest your-dockerhub-username/habit-tracker:$(git rev-parse --short=7 HEAD)'
+            }
+        }
+        stage('Push Image') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+                    sh 'echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push your-dockerhub-username/habit-tracker:$(git rev-parse --short=7 HEAD)'
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout'
+                }
+            }
+        }
     }
 }
