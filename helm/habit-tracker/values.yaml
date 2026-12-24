@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   repository: mals77703/habit-tracker
-  tag: 'broken'
+  tag: 'fe7af79'
 config:
   JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
   SERVER_SHUTDOWN: "graceful"
