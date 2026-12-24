@@ -68,5 +68,26 @@ pipeline {
                 }
             }
         }
+        stage('Update Helm Configuration') {
+            steps {
+                sh '''
+                    TAG=$(git rev-parse --short=7 HEAD)
+                    sed -i "s/^  tag:.*/  tag: '$TAG'/" helm/habit-tracker/values.yaml
+                '''
+            }
+        }
+        stage('Commit Deployment Change') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+                    sh '''
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@localhost"
+                        git add helm/habit-tracker/values.yaml
+                        git diff --cached --quiet || git commit -m "Deploy image $(git rev-parse --short=7 HEAD)"
+                        git -c credential.helper='!f() { echo username=$GH_USER; echo password=$GH_TOKEN; }; f' push origin HEAD:main
+                    '''
+                }
+            }
+        }
     }
 }
